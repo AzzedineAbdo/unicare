@@ -1,0 +1,26 @@
+# بيئة Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# أسرار: لا تدخل المستودع أبداً
+.env
+.env.*
+*.pem
+*.key
+credentials
+*.tfstate
+
+# أدوات AWS محلية وحزم النشر
+.aws-sam/
+build/
+dist/
+*.zip
+
+# أدلة تحوي بيانات حساسة قبل حجبها
+evidence/_raw/
+
+# نظام وبرامج
+.vscode/
+.DS_Store
