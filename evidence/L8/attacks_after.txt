@@ -1,0 +1,21 @@
+stu-1 creates complaint
+  -> HTTP 201 {"complaint_id":"8998f3a3-4ed4-4b64-aba1-2a4085169b5e","title":"Water leak","description":"Tap broken in hostel B","depa
+
+ATTACK 1 IDOR: stu-2 GET /complaints/{id}
+  -> HTTP 404 {"detail":"Not found"}
+
+stu-2 lists complaints
+  -> HTTP 200 []
+
+ATTACK 2 RBAC: student DELETE
+  -> HTTP 403 {"detail":"Forbidden"}
+
+ATTACK 3 ReBAC: staff-9 PATCH status
+  -> HTTP 404 {"detail":"Not found"}
+
+ATTACK 4 least privilege: admin GET
+  -> HTTP 200 {"complaint_id":"8998f3a3-4ed4-4b64-aba1-2a4085169b5e","department":"hostel","status":"new","assigned_to":null,"created_
+
+CONTROL: stu-1 reads own complaint
+  -> HTTP 200 {"complaint_id":"8998f3a3-4ed4-4b64-aba1-2a4085169b5e","title":"Water leak","description":"Tap broken in hostel B","depa
+
