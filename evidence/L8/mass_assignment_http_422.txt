@@ -1,0 +1,7 @@
+HTTP/1.1 422 Unprocessable Content
+date: Sun, 22 Nov 2026 15:15:46 GMT
+server: uvicorn
+content-length: 117
+content-type: application/json
+
+{"detail":[{"type":"extra_forbidden","loc":["body","owner_sub"],"msg":"Extra inputs are not permitted","input":"x"}]}
