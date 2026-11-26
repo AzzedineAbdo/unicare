@@ -1,18 +1,26 @@
 ﻿============================= test session starts =============================
 platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Azz\Documents\unicare\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: C:\Users\Azz\Documents\unicare
+rootdir: C:\Users\azz\Documents\unicare
 plugins: anyio-4.16.0
-collecting ... collected 8 items
+collecting ... collected 16 items
 
-tests/test_authz.py::test_owner_can_read PASSED                          [ 12%]
-tests/test_authz.py::test_idor_other_student_gets_404 PASSED             [ 25%]
-tests/test_authz.py::test_other_student_list_is_empty PASSED             [ 37%]
-tests/test_authz.py::test_student_cannot_delete PASSED                   [ 50%]
-tests/test_authz.py::test_unassigned_staff_cannot_update_status PASSED   [ 62%]
-tests/test_authz.py::test_admin_sees_metadata_only PASSED                [ 75%]
-tests/test_authz.py::test_mass_assignment_rejected PASSED                [ 87%]
-tests/test_authz.py::test_unknown_role_denied PASSED                     [100%]
+tests/test_authz.py::test_owner_can_read PASSED                          [  6%]
+tests/test_authz.py::test_idor_other_student_gets_404 PASSED             [ 12%]
+tests/test_authz.py::test_other_student_list_is_empty PASSED             [ 18%]
+tests/test_authz.py::test_student_cannot_delete PASSED                   [ 25%]
+tests/test_authz.py::test_unassigned_staff_cannot_update_status PASSED   [ 31%]
+tests/test_authz.py::test_admin_sees_metadata_only PASSED                [ 37%]
+tests/test_authz.py::test_mass_assignment_rejected PASSED                [ 43%]
+tests/test_authz.py::test_unknown_role_denied PASSED                     [ 50%]
+tests/test_authz.py::test_jwt_garbage_token_401 PASSED                   [ 56%]
+tests/test_authz.py::test_jwt_tampered_signature_401 PASSED              [ 62%]
+tests/test_authz.py::test_jwt_expired_401 PASSED                         [ 68%]
+tests/test_authz.py::test_jwt_wrong_audience_401 PASSED                  [ 75%]
+tests/test_authz.py::test_jwt_wrong_key_401 PASSED                       [ 81%]
+tests/test_authz.py::test_jwt_alg_none_401 PASSED                        [ 87%]
+tests/test_authz.py::test_jwt_unknown_user_401 PASSED                    [ 93%]
+tests/test_authz.py::test_role_claim_in_token_ignored PASSED             [100%]
 
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fastapi\testclient.py:1
@@ -20,4 +28,4 @@ tests/test_authz.py::test_unknown_role_denied PASSED                     [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 8 passed, 1 warning in 0.55s =========================
+======================== 16 passed, 1 warning in 0.58s ========================

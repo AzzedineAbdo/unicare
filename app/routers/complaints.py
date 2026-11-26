@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
-from app.dependencies.dev_user import CurrentUser, get_current_user
+from app.dependencies.dev_user import CurrentUser
+from app.security.jwt_auth import get_current_user
 from app.schemas.complaint import (
     AssignUpdate,
     ComplaintCreate,
