@@ -1,0 +1,21 @@
+﻿CONTROL: valid token
+  -> HTTP 200 []
+
+ATTACK 6: garbage token
+  -> HTTP 401 {"detail":"Unauthorized"}
+
+ATTACK 7: tampered signature
+  -> HTTP 401 {"detail":"Unauthorized"}
+
+ATTACK 8: expired token
+  -> HTTP 401 {"detail":"Unauthorized"}
+
+ATTACK 9: wrong audience
+  -> HTTP 401 {"detail":"Unauthorized"}
+
+ATTACK 10: attacker key
+  -> HTTP 401 {"detail":"Unauthorized"}
+
+ATTACK 12: role=admin claim ignored
+  -> HTTP 200 []
+
