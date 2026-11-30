@@ -5,7 +5,7 @@ import jwt
 from fastapi import Header, HTTPException
 from app.database.dynamo import USERS_TABLE, resource
 from app.dependencies.dev_user import CurrentUser
-
+from app.security import ratelimit
 # LOCAL TEST SECRET ONLY. Real deployment uses the IdP's public keys.
 SECRET = os.environ.get("UNICARE_JWT_SECRET", "local-test-secret-change-me-32-bytes-min")
 ISSUER = "unicare-local-idp"
