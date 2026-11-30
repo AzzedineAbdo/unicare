@@ -53,10 +53,18 @@ FastAPI routers (6 operations); strict schemas (extra="forbid")
 | TB4 | Human admin to cloud account | IAM, MFA, guardrails | NOT IMPLEMENTED (no cloud account) |
 | TB5 | Events to evidence | CloudTrail, alarms | NOT IMPLEMENTED |
 1 file changed, 26 insertions(+), 1 deletion(-)
-(.venv) PS C:\Users\Azz\Documents\unicare> git log --oneline -3
-dcd7340 (HEAD -> master) Report: section 2 (architecture and trust boundaries)
-1ccdc4b Report: section 1 (application and classification)
-ff8bf3b Phase 4 (local): DynamoDB Local storage, roles read from Users table
-(.venv) PS C:\Users\Azz\Documents\unicare> (Select-String -Path docs\report.md -Pattern "^\| TB").Count
-6
-(.venv) PS C:
+## 3. One decision per level
+
+Status key: IMPLEMENTED = built and proven by evidence; SIMULATED = application-level
+stand-in, not a cloud control; NOT IMPLEMENTED = needs a cloud account (none available).
+
+| Level | Decision (allow / deny) | Enforced by | Status |
+|---|---|---|---|
+| L1 Tenancy | Region ap-south-1, root MFA, no root keys, budget alert | cloud sign-in, Budgets | NOT IMPLEMENTED |
+| L2 Guardrails | Deny role changes and bulk export even for admin | app policy | NOT IMPLEMENTED (to simulate) |
+| L3 Identity | Signed JWT only (signature, iss, aud, exp, HS256); role from Users table, never from token | `jwt_auth.py` | IMPLEMENTED (local IdP, no MFA) |
+| L4 Network | Per-user rate limit (max 20 requests in tests) and body size cap | app code | NOT IMPLEMENTED (to simulate) |
+| L5 Egress | No outbound destinations except the database | cloud routing | NOT IMPLEMENTED |
+| L6 Data and keys | Persistent store; encryption, backup, restore test | DynamoDB Local | PARTIAL (no KMS, no backup) |
+| L7 Evidence | Every authz decision logged with user, action, record and rule | `authz.py` log | PARTIAL (no control-plane logs, no alerts) |
+| L8 Per-request authz | Deny first, then RBAC, then ReBAC, else deny; admin sees metadata only | `authz.py` | IMPLEMENTED |
