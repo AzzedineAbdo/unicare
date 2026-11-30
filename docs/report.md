@@ -27,3 +27,28 @@ Classification (FIPS 199, high-water mark):
 Status of this build: the application runs locally (FastAPI, DynamoDB Local).
 No cloud account was available (see section 3 and gaps). Each level below is marked
 IMPLEMENTED, SIMULATED or NOT IMPLEMENTED.
+
+## 2. Architecture and numbered trust boundaries
+
+```text
+Client (curl / Postman / attack scripts)
+   |  Authorization: Bearer <JWT>
+   v
+[TB1] jwt_auth.get_current_user: signature, issuer, audience, expiry, HS256 only;
+      role is read from the Users table by sub, never from the token
+   v
+FastAPI routers (6 operations); strict schemas (extra="forbid")
+   v
+[TB2] authz.authorize: explicit deny first, then RBAC, then ReBAC, else DENY;
+      every decision is logged with the rule name
+   v
+[TB3] services layer -> DynamoDB Local (UniCareUsers, UniCareComplaints)
+```
+
+| TB | Boundary | Enforced by | Status |
+|---|---|---|---|
+| TB1 | Internet to API (who is calling) | `app/security/jwt_auth.py` | IMPLEMENTED (local IdP, HS256) |
+| TB2 | API to business logic (what may they do) | `app/security/authz.py` | IMPLEMENTED |
+| TB3 | Application to data | `app/services`, DynamoDB Local | PARTIAL (emulator, no KMS or backup) |
+| TB4 | Human admin to cloud account | IAM, MFA, guardrails | NOT IMPLEMENTED (no cloud account) |
+| TB5 | Events to evidence | CloudTrail, alarms | NOT IMPLEMENTED |
