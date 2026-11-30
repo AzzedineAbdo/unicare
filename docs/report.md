@@ -52,3 +52,11 @@ FastAPI routers (6 operations); strict schemas (extra="forbid")
 | TB3 | Application to data | `app/services`, DynamoDB Local | PARTIAL (emulator, no KMS or backup) |
 | TB4 | Human admin to cloud account | IAM, MFA, guardrails | NOT IMPLEMENTED (no cloud account) |
 | TB5 | Events to evidence | CloudTrail, alarms | NOT IMPLEMENTED |
+1 file changed, 26 insertions(+), 1 deletion(-)
+(.venv) PS C:\Users\Azz\Documents\unicare> git log --oneline -3
+dcd7340 (HEAD -> master) Report: section 2 (architecture and trust boundaries)
+1ccdc4b Report: section 1 (application and classification)
+ff8bf3b Phase 4 (local): DynamoDB Local storage, roles read from Users table
+(.venv) PS C:\Users\Azz\Documents\unicare> (Select-String -Path docs\report.md -Pattern "^\| TB").Count
+6
+(.venv) PS C:
