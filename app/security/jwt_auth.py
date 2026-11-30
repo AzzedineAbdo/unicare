@@ -3,7 +3,7 @@ import time
 
 import jwt
 from fastapi import Header, HTTPException
-
+from app.database.dynamo import USERS_TABLE, resource
 from app.dependencies.dev_user import CurrentUser
 
 # LOCAL TEST SECRET ONLY. Real deployment uses the IdP's public keys.
@@ -44,7 +44,8 @@ def get_current_user(authorization: str = Header(...)) -> CurrentUser:
         )
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Unauthorized")
-    role = USERS.get(claims["sub"])
+    item = resource().Table(USERS_TABLE).get_item(Key={"sub": claims["sub"]}).get("Item")
+    role = item["role"] if item else None
     if role is None:
         raise HTTPException(status_code=401, detail="Unauthorized")
     return CurrentUser(sub=claims["sub"], role=role)

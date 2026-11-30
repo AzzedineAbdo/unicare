@@ -1,7 +1,7 @@
 ﻿============================= test session starts =============================
 platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Azz\Documents\unicare\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: C:\Users\azz\Documents\unicare
+rootdir: C:\Users\Azz\Documents\unicare
 plugins: anyio-4.16.0
 collecting ... collected 16 items
 
@@ -28,4 +28,4 @@ tests/test_authz.py::test_role_claim_in_token_ignored PASSED             [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 16 passed, 1 warning in 0.58s ========================
+======================== 16 passed, 1 warning in 2.70s ========================

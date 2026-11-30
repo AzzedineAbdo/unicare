@@ -8,13 +8,16 @@ from app.main import app
 from app.security import jwt_auth
 from app.security.jwt_auth import make_token
 from app.services import complaint_service as svc
-
 client = TestClient(app)
 
 BODY = {"title": "Water leak", "description": "Tap broken in hostel B", "department": "hostel"}
 
 # Test-only users, registered in the local Users table
-jwt_auth.USERS.update({"staff-9": "staff", "x-1": "hacker"})
+from app.database.dynamo import USERS_TABLE, create_tables, resource, seed_users
+
+create_tables()
+seed_users()
+resource().Table(USERS_TABLE).put_item(Item={"sub": "x-1", "role": "hacker"})
 
 
 def h(sub, role=None):
