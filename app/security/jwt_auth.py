@@ -48,4 +48,5 @@ def get_current_user(authorization: str = Header(...)) -> CurrentUser:
     role = item["role"] if item else None
     if role is None:
         raise HTTPException(status_code=401, detail="Unauthorized")
+    ratelimit.check(claims["sub"])
     return CurrentUser(sub=claims["sub"], role=role)
