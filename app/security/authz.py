@@ -1,7 +1,7 @@
 import logging
 
 from fastapi import HTTPException
-
+from app.security import alerts
 from app.dependencies.dev_user import CurrentUser
 from app.models.complaint import Complaint
 
@@ -42,4 +42,5 @@ def authorize(user: CurrentUser, action: str, c: Complaint | None = None) -> Non
     if not allowed:
         # Same response for "not yours" and "not found": no existence leak
         status = 403 if rule == "deny:rbac" else 404
+        alerts.record_denial(user.sub, rule)
         raise HTTPException(status_code=status, detail="Forbidden" if status == 403 else "Not found")
