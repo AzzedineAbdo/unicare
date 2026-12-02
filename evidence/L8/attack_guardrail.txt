@@ -1,0 +1,1 @@
+﻿ATTACK 16 admin self-assign -> 403 {"detail":"Forbidden"}
