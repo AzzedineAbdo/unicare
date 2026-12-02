@@ -1,9 +1,10 @@
 import logging
 
 from fastapi import HTTPException
-from app.security import alerts
+
 from app.dependencies.dev_user import CurrentUser
 from app.models.complaint import Complaint
+from app.security import alerts
 
 log = logging.getLogger("unicare.authz")
 
@@ -15,10 +16,13 @@ ROLE_ACTIONS = {
 }
 
 
-def _decide(user: CurrentUser, action: str, c: Complaint | None) -> tuple[bool, str]:
-    # 1) Explicit deny first
+def _decide(user: CurrentUser, action: str, c: Complaint | None,
+            target: str | None = None) -> tuple[bool, str]:
+    # 1) Explicit denies first
     if c is not None and c.deleted:
         return False, "deny:deleted"
+    if action == "assign" and target == user.sub:
+        return False, "deny:self-assign"  # guardrail, applies to admin too
     # 2) RBAC
     if action not in ROLE_ACTIONS.get(user.role, set()):
         return False, "deny:rbac"
@@ -31,8 +35,9 @@ def _decide(user: CurrentUser, action: str, c: Complaint | None) -> tuple[bool, 
     return True, "allow"
 
 
-def authorize(user: CurrentUser, action: str, c: Complaint | None = None) -> None:
-    allowed, rule = _decide(user, action, c)
+def authorize(user: CurrentUser, action: str, c: Complaint | None = None,
+              target: str | None = None) -> None:
+    allowed, rule = _decide(user, action, c, target)
     log.warning(
         "authz sub=%s role=%s action=%s complaint=%s decision=%s rule=%s",
         user.sub, user.role, action,
@@ -40,7 +45,10 @@ def authorize(user: CurrentUser, action: str, c: Complaint | None = None) -> Non
         "ALLOW" if allowed else "DENY", rule,
     )
     if not allowed:
-        # Same response for "not yours" and "not found": no existence leak
-        status = 403 if rule == "deny:rbac" else 404
         alerts.record_denial(user.sub, rule)
-        raise HTTPException(status_code=status, detail="Forbidden" if status == 403 else "Not found")
+        # Same response for "not yours" and "not found": no existence leak
+        status = 403 if rule in ("deny:rbac", "deny:self-assign") else 404
+        raise HTTPException(
+            status_code=status,
+            detail="Forbidden" if status == 403 else "Not found",
+        )

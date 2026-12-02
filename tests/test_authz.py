@@ -133,3 +133,16 @@ def test_role_claim_in_token_ignored():
     t = jwt.encode(_claims(role="admin"), jwt_auth.SECRET, algorithm="HS256")
     r = client.get("/complaints", headers=_bearer(t))
     assert r.status_code == 200 and r.json() == []  # still a student
+
+def test_admin_cannot_self_assign():
+    cid = make()
+    r = client.patch(f"/complaints/{cid}/assign", headers=h("admin-1"),
+                     json={"assigned_to": "admin-1"})
+    assert r.status_code == 403
+
+
+def test_admin_can_assign_to_staff():
+    cid = make()
+    r = client.patch(f"/complaints/{cid}/assign", headers=h("admin-1"),
+                     json={"assigned_to": "staff-1"})
+    assert r.status_code == 200

@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.dependencies.dev_user import CurrentUser
-from app.security.jwt_auth import get_current_user
 from app.schemas.complaint import (
     AssignUpdate,
     ComplaintCreate,
@@ -10,6 +9,7 @@ from app.schemas.complaint import (
     StatusUpdate,
 )
 from app.security.authz import authorize
+from app.security.jwt_auth import get_current_user
 from app.services import complaint_service as svc
 
 router = APIRouter(prefix="/complaints", tags=["complaints"])
@@ -73,7 +73,7 @@ def assign_complaint(
     user: CurrentUser = Depends(get_current_user),
 ):
     c = _load(complaint_id)
-    authorize(user, "assign", c)
+    authorize(user, "assign", c, target=body.assigned_to)
     return svc.assign(complaint_id, body.assigned_to)
 
 
