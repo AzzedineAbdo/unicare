@@ -92,3 +92,24 @@ logging or human-delivered alerts; G4 stolen token valid until expiry; G5 L1 and
 implemented (no cloud account); G6 L2, L4 and L7 simulated in application code, so
 whoever can edit the code can disable them. Risk owner for all gaps: the student
 (project owner), accepted for the demo period only.
+
+
+## 5. Who built what
+
+Group of one (approved by the instructor). The student built and can explain every
+control: L2, L3, L4, L7 and L8 (simulated or implemented as marked in section 3), the
+local data layer (DynamoDB Local), the API, the tests and all attack scripts.
+Levels L1 and L5 were not built (no cloud account, see gaps).
+
+
+## 6. AI declaration
+
+- Tool: Claude (Anthropic).
+- What I asked: a step-by-step plan, code (FastAPI app, schemas, authz, JWT, DynamoDB
+  layer, rate limit, alerts, tests, attack scripts), commands and debugging help.
+- What it produced: the code and commands above, the report structure and the register.
+- What I changed: [اكتب هنا بصدق ما عدّلته أنت، مثل: أصلحت المسافات في الاختبارات، حدّدت الحدود والمستخدمين التجريبيين، نفّذت وتحققت من كل أمر]
+- One thing it got wrong: it claimed a missing `.venv` in `git status` proved `.gitignore`
+  worked, when Python had created its own `.gitignore` inside `.venv`. Other errors:
+  PowerShell vs cmd commands, wrong match counts for `Select-String`, and unverified
+  guesses about `0 insertions` (the cause was UTF-16 output from PowerShell).
