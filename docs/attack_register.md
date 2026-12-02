@@ -19,6 +19,9 @@ Legend: P = preventive, D = detective. Status = verified by evidence in this rep
 | 11 | `alg=none` unsigned token | L3 | Fixed algorithm allow-list | P | -> 401 | pytest `test_jwt_alg_none_401` |
 | 12 | Valid token with `role=admin` claim (privilege escalation) | L3/L8 | Role read from Users table by `sub`, never from token | P | still student view | pytest `test_role_claim_in_token_ignored` |
 | 13 | Forged `X-Dev-Role: admin` header | L3 | Header no longer used; `Authorization` required | P | -> 422 | curl output in session (save to `evidence/L3/`) |
+| 14 | User floods the API | L4 | Per-user rate limit -> `ratelimit.check` | P | 21st request in 60s -> 429 | `evidence/L8/attack_ratelimit.txt` |
+| 15 | Repeated probing of others' complaints | L7 | Denial counter -> `alerts.record_denial` | D | 5 denials in 60s -> ALERT line | `evidence/L7/alerts.log` |
+| 16 | Admin assigns a complaint to himself | L2 | Explicit deny `deny:self-assign` -> `authz._decide` | P+D | PATCH assign target=self -> 403 | `evidence/L8/attack_guardrail.txt` |
 
 Levels covered so far: **L3 and L8 only** (need 6+).
 
@@ -31,6 +34,6 @@ Levels covered so far: **L3 and L8 only** (need 6+).
 | G3 | No control-plane logging or alerts | No cloud account | Logging can be disabled unseen; nobody is alerted | CloudTrail + alarms | Student |
 | G4 | Stolen token valid until expiry (15 min) | JWT has no revocation | Replay window | Short TTL, revocation list | Student |
 | G5 | L1, L2, L4, L5, L6, L7 not implemented | Cloud blocked by identity verification | Fails the 6+ levels requirement | Deploy on an approved cloud | Instructor decision |
-
+| G6 | L2, L4 and L7 are simulated inside application code | No cloud IAM, gateway or CloudTrail | Anyone who can edit the code can disable them | Real IAM guardrails, API gateway throttle, CloudTrail + SNS | Student |
 ## Not yet run live
 Attacks 1-5 have a runnable script (`attacks/attack_idor.py`); JWT attacks need a live script for the demo.

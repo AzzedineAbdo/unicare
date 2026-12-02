@@ -52,7 +52,7 @@ FastAPI routers (6 operations); strict schemas (extra="forbid")
 | TB3 | Application to data | `app/services`, DynamoDB Local | PARTIAL (emulator, no KMS or backup) |
 | TB4 | Human admin to cloud account | IAM, MFA, guardrails | NOT IMPLEMENTED (no cloud account) |
 | TB5 | Events to evidence | CloudTrail, alarms | NOT IMPLEMENTED |
-1 file changed, 26 insertions(+), 1 deletion(-)
+
 ## 3. One decision per level
 
 Status key: IMPLEMENTED = built and proven by evidence; SIMULATED = application-level
@@ -61,10 +61,10 @@ stand-in, not a cloud control; NOT IMPLEMENTED = needs a cloud account (none ava
 | Level | Decision (allow / deny) | Enforced by | Status |
 |---|---|---|---|
 | L1 Tenancy | Region ap-south-1, root MFA, no root keys, budget alert | cloud sign-in, Budgets | NOT IMPLEMENTED |
-| L2 Guardrails | Deny role changes and bulk export even for admin | app policy | NOT IMPLEMENTED (to simulate) |
+| L2 Guardrails | Explicit deny:self-assign, applies even to admin | `authz.py` | SIMULATED |
 | L3 Identity | Signed JWT only (signature, iss, aud, exp, HS256); role from Users table, never from token | `jwt_auth.py` | IMPLEMENTED (local IdP, no MFA) |
-| L4 Network | Per-user rate limit (max 20 requests in tests) and body size cap | app code | NOT IMPLEMENTED (to simulate) |
+| L4 Network | Per-user limit 20 requests/60s, returns 429 | `ratelimit.py` | SIMULATED |
 | L5 Egress | No outbound destinations except the database | cloud routing | NOT IMPLEMENTED |
 | L6 Data and keys | Persistent store; encryption, backup, restore test | DynamoDB Local | PARTIAL (no KMS, no backup) |
-| L7 Evidence | Every authz decision logged with user, action, record and rule | `authz.py` log | PARTIAL (no control-plane logs, no alerts) |
+| L7 Evidence | Every authz decision logged; file alert after 5 denials/60s | `authz.py`, `alerts.py` | SIMULATED (no control-plane logs, no human delivery) |
 | L8 Per-request authz | Deny first, then RBAC, then ReBAC, else deny; admin sees metadata only | `authz.py` | IMPLEMENTED |
