@@ -68,3 +68,27 @@ stand-in, not a cloud control; NOT IMPLEMENTED = needs a cloud account (none ava
 | L6 Data and keys | Persistent store; encryption, backup, restore test | DynamoDB Local | PARTIAL (no KMS, no backup) |
 | L7 Evidence | Every authz decision logged; file alert after 5 denials/60s | `authz.py`, `alerts.py` | SIMULATED (no control-plane logs, no human delivery) |
 | L8 Per-request authz | Deny first, then RBAC, then ReBAC, else deny; admin sees metadata only | `authz.py` | IMPLEMENTED |
+
+
+## 4. Attack and gap register (summary)
+
+Full register with evidence paths: `docs/attack_register.md`. 16 attacks, all run against
+this local build; levels covered: L2, L3, L4, L7, L8.
+
+| Level | Attacks | Result |
+|---|---|---|
+| L2 | admin self-assign (16) | 403, `deny:self-assign` |
+| L3 | garbage, tampered, expired, wrong-audience, wrong-key, alg=none tokens, role claim, forged header (6-13) | 401 or ignored |
+| L4 | single-user flood (14) | 429 on request 21 |
+| L7 | repeated probing (15) | ALERT line after 5 denials |
+| L8 | IDOR (1), student delete (2), unassigned staff (3), admin reads text (4), mass assignment (5) | 404 / 403 / metadata only / 422 |
+
+Live scripts: `attacks/attack_idor.py`, `attack_jwt.py`, `attack_ratelimit.py`,
+`attack_alert.py`, `attack_guardrail.py`.
+
+Honest gaps (not closed): G1 identity is local (shared HS256 secret, no IdP, no MFA);
+G2 weak storage guarantees (emulator, no KMS, backup or restore); G3 no control-plane
+logging or human-delivered alerts; G4 stolen token valid until expiry; G5 L1 and L5 not
+implemented (no cloud account); G6 L2, L4 and L7 simulated in application code, so
+whoever can edit the code can disable them. Risk owner for all gaps: the student
+(project owner), accepted for the demo period only.
