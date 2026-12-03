@@ -37,3 +37,4 @@ Levels covered so far: **L3 and L8 only** (need 6+).
 | G6 | L2, L4 and L7 are simulated inside application code | No cloud IAM, gateway or CloudTrail | Anyone who can edit the code can disable them | Real IAM guardrails, API gateway throttle, CloudTrail + SNS | Student |
 ## Not yet run live
 Attacks 1-5 have a runnable script (`attacks/attack_idor.py`); JWT attacks need a live script for the demo.
+| G7 | `/dev/token` demo endpoint issues a token for any test user without authentication | Added for the local button demo | Anyone who can reach the server can impersonate any user | Delete the endpoint before any real deployment; real IdP login | Student |
