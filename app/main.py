@@ -2,9 +2,8 @@ import logging
 
 from fastapi import FastAPI
 
-from app.routers import complaints
+from app.routers import complaints, demo
 
-# Make our authorization decision logs visible on the console
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
@@ -12,6 +11,7 @@ logging.basicConfig(
 
 app = FastAPI(title="UniCare", version="0.1.0")
 app.include_router(complaints.router)
+app.include_router(demo.router)
 
 
 @app.get("/health")

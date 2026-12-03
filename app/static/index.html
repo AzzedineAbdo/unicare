@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UniCare demo</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 12px}
+  button{padding:6px 12px;margin:2px;cursor:pointer}
+  .who button.active{background:#1f6feb;color:#fff}
+  .card{border:1px solid #ccc;border-radius:6px;padding:8px;margin:6px 0}
+  #log{background:#111;color:#0f0;padding:10px;height:200px;overflow:auto;font-family:monospace;font-size:13px}
+  .bad{color:#f55}.ok{color:#0f0}
+  input,select{padding:5px;margin:2px}
+</style>
+</head>
+<body>
+<h2>UniCare (local demo)</h2>
+
+<div class="who">
+  Login as:
+  <button onclick="login('stu-1')">Student 1</button>
+  <button onclick="login('stu-2')">Student 2</button>
+  <button onclick="login('staff-1')">Staff 1</button>
+  <button onclick="login('admin-1')">Admin</button>
+  <button onclick="fake()">Fake token</button>
+  <b id="me">not logged in</b>
+</div>
+
+<h3>New complaint (students)</h3>
+<input id="t" placeholder="title" value="Water leak">
+<input id="d" placeholder="description" value="Tap broken in hostel B" size="30">
+<input id="x" placeholder="department" value="hostel">
+<button onclick="create(false)">Create</button>
+<button onclick="create(true)">Attack: send owner_sub</button>
+
+<h3>Complaints <button onclick="load()">Refresh</button></h3>
+<div id="list"></div>
+
+<h3>Attack by ID</h3>
+<input id="cid" placeholder="complaint id" size="40">
+<button onclick="readId()">Read this ID</button>
+<button onclick="delId()">Delete this ID</button>
+<button onclick="selfAssign()">Admin: assign to self</button>
+
+<h3>Server responses</h3>
+<div id="log"></div>
+
+<script>
+let token=null, me=null;
+const log=(m,bad)=>{const e=document.getElementById('log');
+  e.innerHTML+=`<div class="${bad?'bad':'ok'}">${m}</div>`;e.scrollTop=e.scrollHeight;};
+
+async function call(method,path,body,label){
+  const h={'Content-Type':'application/json'};
+  if(token)h['Authorization']='Bearer '+token;
+  const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  const txt=await r.text();
+  log(`[${me||'nobody'}] ${label||method+' '+path} -> HTTP ${r.status} ${txt.slice(0,160)}`,r.status>=400);
+  let data=null;try{data=JSON.parse(txt)}catch(e){}
+  return {status:r.status,data};
+}
+async function login(sub){
+  const r=await fetch('/dev/token/'+sub,{method:'POST'});
+  token=(await r.json()).token;me=sub;
+  document.getElementById('me').textContent='logged in as '+sub;
+  log('logged in as '+sub);load();
+}
+function fake(){token='abc.def.ghi';me='attacker';
+  document.getElementById('me').textContent='using a FAKE token';
+  log('fake token set');load();}
+async function create(evil){
+  const b={title:t.value,description:d.value,department:x.value};
+  if(evil)b.owner_sub='stu-2';
+  await call('POST','/complaints',b,evil?'ATTACK POST with owner_sub':'POST /complaints');
+  load();
+}
+async function load(){
+  const r=await call('GET','/complaints');
+  const el=document.getElementById('list');el.innerHTML='';
+  if(!Array.isArray(r.data))return;
+  r.data.forEach(c=>{
+    const div=document.createElement('div');div.className='card';
+    div.innerHTML=`<b>${c.title||'(hidden: no text for this role)'}</b>
+      <small>${c.complaint_id}</small><br>
+      status: ${c.status} | dept: ${c.department} | assigned: ${c.assigned_to||'-'}<br>
+      <button onclick="cid.value='${c.complaint_id}'">Use ID</button>
+      <button onclick="setStatus('${c.complaint_id}')">Set in_progress</button>
+      <button onclick="assign('${c.complaint_id}')">Assign to staff-1</button>`;
+    el.appendChild(div);
+  });
+}
+const setStatus=async id=>{await call('PATCH',`/complaints/${id}/status`,{status:'in_progress'});load();};
+const assign=async id=>{await call('PATCH',`/complaints/${id}/assign`,{assigned_to:'staff-1'});load();};
+const readId=()=>call('GET','/complaints/'+cid.value,null,'ATTACK read by ID');
+const delId=async()=>{await call('DELETE','/complaints/'+cid.value,null,'DELETE by ID');load();};
+const selfAssign=()=>call('PATCH',`/complaints/${cid.value}/assign`,{assigned_to:'admin-1'},'ATTACK admin self-assign');
+</script>
+</body>
+</html>
