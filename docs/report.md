@@ -108,7 +108,7 @@ Levels L1 and L5 were not built (no cloud account, see gaps).
 - What I asked: a step-by-step plan, code (FastAPI app, schemas, authz, JWT, DynamoDB
   layer, rate limit, alerts, tests, attack scripts), commands and debugging help.
 - What it produced: the code and commands above, the report structure and the register.
-- What I changed: [اكتب هنا بصدق ما عدّلته أنت، مثل: أصلحت المسافات في الاختبارات، حدّدت الحدود والمستخدمين التجريبيين، نفّذت وتحققت من كل أمر]
+<!-- - What I changed: [اكتب هنا بصدق ما عدّلته أنت، مثل: أصلحت المسافات في الاختبارات، حدّدت الحدود والمستخدمين التجريبيين، نفّذت وتحققت من كل أمر] -->
 - One thing it got wrong: it claimed a missing `.venv` in `git status` proved `.gitignore`
   worked, when Python had created its own `.gitignore` inside `.venv`. Other errors:
   PowerShell vs cmd commands, wrong match counts for `Select-String`, and unverified

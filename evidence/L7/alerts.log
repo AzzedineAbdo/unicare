@@ -1,1 +1,2 @@
 2026-12-02 14:01:02 ALERT sub=stu-2 denials=5 in 60s last_rule=deny:rebac-owner
+2026-12-18 18:52:19 ALERT sub=stu-2 denials=5 in 60s last_rule=deny:rebac-owner

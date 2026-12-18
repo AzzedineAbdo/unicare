@@ -1,5 +1,1 @@
-2026-11-24 18:08:32,983 WARNING authz sub=stu-2 role=student action=read complaint=83044194-4b52-436a-8a8b-82a63a793966 decision=DENY rule=deny:rebac-owner
-2026-11-24 18:08:32,989 WARNING authz sub=stu-1 role=student action=delete complaint=83044194-4b52-436a-8a8b-82a63a793966 decision=DENY rule=deny:rbac
-2026-11-24 18:08:32,992 WARNING authz sub=staff-9 role=staff action=update_status complaint=83044194-4b52-436a-8a8b-82a63a793966 decision=DENY rule=deny:rebac-assignee
-2026-11-24 18:08:32,995 WARNING authz sub=admin-1 role=admin action=read_meta complaint=83044194-4b52-436a-8a8b-82a63a793966 decision=ALLOW rule=allow
-2026-11-24 18:08:32,998 WARNING authz sub=stu-1 role=student action=read complaint=83044194-4b52-436a-8a8b-82a63a793966 decision=ALLOW rule=allow
+type evidence\L8\authz_log.txt
